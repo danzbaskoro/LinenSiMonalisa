@@ -153,7 +153,6 @@ class LaundryController extends Controller
                  }
                 $aksi = '<div class="w-100 text-center">' . $editButton . '<button type="button" class="btn btn-sm btn-flex btn-success ms-3 text-center" id="' . $item->kode_linen . '" name="' . $data_name . '" onclick=EditDataLaundry(this.id,this.name)><i class="ki-outline ki-notepad-edit fs-3 ms-1"></i></button><button type="button" class="btn btn-sm btn-flex btn-danger ms-3 text-center" id="' . $item->kode_linen . '" name="' . $item->kode_linen . '" onclick=HapusDataLaundry(this.id)><i class="ki-outline ki-cross-square fs-3 ms-1"></i></button></button>' . $pdfFormulir . '</div>';
                 
-                
                 // $aksi = '<div class="w-100 text-center"><button type="button" class="btn btn-sm btn-flex btn-success ms-3 text-center" id="' . $item->kode_steril . '" name="' . $data_name . '" onclick=EditDataSteril(this.id,this.name)><i class="ki-outline ki-notepad-edit fs-3 ms-1"></i></button><button type="button" class="btn btn-sm btn-flex btn-warning text-center" id="' . $item->kode_steril . '" name="' . $data_name . '" onclick=DetailDataSteril(this.id,this.name)><i class="ki-outline ki-eye fs-3 ms-1"></i></button><button type="button" class="btn btn-sm btn-flex btn-danger ms-3 text-center" id="' . $item->kode_steril . '" name="' . $item->kode_steril . '" onclick=HapusDataSteril(this.id)><i class="ki-outline ki-cross-square fs-3 ms-1"></i></button></div>';
 
                 // $barcode='<div class="w-100 text-center">
@@ -175,6 +174,86 @@ class LaundryController extends Controller
 
         $result = array('draw' => $draw, 'recordsTotal' => $total, 'recordsFiltered' => $total, 'data' => $ls);
         return response()->json($result);
+    }
+
+    function viewEditDataLinen(Request $request)
+    {
+        $kodeLinen = $request->kodeLinen;
+        
+        $cekkodeLinen = $this->laundryDb->cekKodeLinen($kodeLinen);
+        if (empty($cekkodeLinen)) {
+            $idLinen = $this->laundryDb->getIdLinen($kodeLinen)[0]->id;
+            $namaRuang = $this->laundryDb->getIdLinen($kodeLinen)[0]->nama_ruang;
+            $idRuang = $this->laundryDb->getIdLinen($kodeLinen)[0]->id_ruang;
+            $tgl_penyerahan_linen = $this->laundryDb->getIdLinen($kodeLinen)[0]->tgl_penyerahan_linen;
+            $tgl_pengembalian_linen = $this->laundryDb->getIdLinen($kodeLinen)[0]->tgl_pengembalian_linen;
+            $jam_pengembalian_linen = $this->laundryDb->getIdLinen($kodeLinen)[0]->jam_pengambilan;
+            
+            $tgl_steril = $this->laundryDb->getIdSteril($kodeLinen)[0]->tgl_steril;
+            $jam_steril = $this->laundryDb->getIdSteril($kodeLinen)[0]->jam_steril;
+            $tgl_kadaluarsa = $this->laundryDb->getIdSteril($kodeLinen)[0]->tgl_kadaluarsa;
+            $id_p_pencucian = $this->laundryDb->getIdSteril($kodeLinen)[0]->id_p_pencucian;
+            $p_pencucian = "-";
+            $id_p_packing = $this->laundryDb->getIdSteril($kodeLinen)[0]->id_p_packing;
+            $p_packing ="-";
+            $id_p_operator = $this->laundryDb->getIdSteril($kodeLinen)[0]->id_p_operator;
+            $p_operator = "-";
+            $id_p_check = $this->laundryDb->getIdSteril($kodeLinen)[0]->id_p_check;
+            $p_check = "-";
+            $id_p_cssd_penerimaan = $this->laundryDb->getIdSteril($kodeLinen)[0]->id_p_cssd_penerimaan;
+            $p_cssd_penerimaan = "-";
+            $p_unit_penerimaan = $this->laundryDb->getIdSteril($kodeLinen)[0]->p_unit_penerimaan;
+            $id_p_cssd_pengembalian = $this->laundryDb->getIdSteril($kodeLinen)[0]->id_p_cssd_pengembalian;
+            $p_cssd_pengembalian = $this->laundryDb->getIdSteril($kodeLinen)[0]->id_p_cssd_pengembalian;
+            $p_unit_pengembalian = $this->laundryDb->getIdSteril($kodeLinen)[0]->p_unit_pengembalian;
+            $status_pengembalian = $this->laundryDb->getIdSteril($kodeLinen)[0]->status_pengambilan;
+            $keterangan_cssd = $this->laundryDb->getIdSteril($kodeLinen)[0]->keterangan;
+            $keterangan_pengirim = $this->laundryDb->getIdSteril($kodeLinen)[0]->keterangan_user;
+            // $ttdcanvas = "data:image/png;base64, " . $getData[0]->ttd_unit_pengambilan;
+            $ttd_unit_pengambilan = "data:image/png;base64, " . $this->laundryDb->getIdSteril($kodeLinen)[0]->ttd_unit_pengambilan;
+        }else
+        {
+            $idSteril = $this->laundryDb->cekKodeSteril($kodeLinen)[0]->id_steril;
+            $namaRuang = $this->laundryDb->cekKodeSteril($kodeLinen)[0]->nama_ruang;
+            $idRuang = $this->laundryDb->cekKodeSteril($kodeLinen)[0]->id_ruang;
+            $tgl_penyerahan_alat = $this->laundryDb->cekKodeSteril($kodeLinen)[0]->tgl_penyerahan_alat;
+            $tgl_pengembalian_alat = $this->laundryDb->cekKodeSteril($kodeLinen)[0]->tgl_pengembalian_alat;
+            $jam_pengembalian_alat = $this->laundryDb->getIdSteril($kodeLinen)[0]->jam_pengambilan;
+            $tgl_steril = $this->laundryDb->cekKodeSteril($kodeLinen)[0]->tgl_steril;
+            $jam_steril = $this->laundryDb->getIdSteril($kodeLinen)[0]->jam_steril;
+            $tgl_kadaluarsa = $this->laundryDb->cekKodeSteril($kodeLinen)[0]->tgl_kadaluarsa;
+            $id_p_pencucian = $this->laundryDb->cekKodeSteril($kodeLinen)[0]->id_p_pencucian;
+            $p_pencucian = $this->laundryDb->cekKodeSteril($kodeLinen)[0]->p_pencucian;
+            $id_p_packing = $this->laundryDb->cekKodeSteril($kodeLinen)[0]->id_p_packing;
+            $p_packing = $this->laundryDb->cekKodeSteril($kodeLinen)[0]->p_packing;
+            $id_p_operator = $this->laundryDb->cekKodeSteril($kodeLinen)[0]->id_p_operator;
+            $p_operator = $this->laundryDb->cekKodeSteril($kodeLinen)[0]->p_operator;
+            $id_p_check = $this->laundryDb->cekKodeSteril($kodeLinen)[0]->id_p_check;
+            $p_check = $this->laundryDb->cekKodeSteril($kodeLinen)[0]->p_check;
+            $id_p_cssd_penerimaan = $this->laundryDb->cekKodeSteril($kodeLinen)[0]->id_p_cssd_penerimaan;
+            $p_cssd_penerimaan = $this->laundryDb->cekKodeSteril($kodeLinen)[0]->p_cssd_penerimaan;
+            $p_unit_penerimaan = $this->laundryDb->cekKodeSteril($kodeLinen)[0]->p_unit_penerimaan;
+            $id_p_cssd_pengembalian = $this->laundryDb->cekKodeSteril($kodeLinen)[0]->id_p_cssd_pengembalian;
+            $p_cssd_pengembalian = $this->laundryDb->cekKodeSteril($kodeLinen)[0]->p_cssd_pengembalian;
+            $p_unit_pengembalian = $this->laundryDb->cekKodeSteril($kodeLinen)[0]->p_unit_pengembalian;
+            $status_pengembalian = $this->laundryDb->cekKodeSteril($kodeLinen)[0]->status_pengambilan;
+            $keterangan_cssd = $this->laundryDb->getIdSteril($kodeLinen)[0]->keterangan;
+            $keterangan_pengirim = $this->laundryDb->getIdSteril($kodeLinen)[0]->keterangan_user;
+            $ttd_unit_pengambilan = "data:image/png;base64, " . $this->laundryDb->cekKodeSteril($kodeLinen)[0]->ttd_unit_pengambilan;
+        }
+        
+        
+        
+        $url=config('app.url') . '/steril/view-data-pengambilan/'.$kodeLinen;
+        // $url=route('data-steril');
+        // dd($status_pengembalian);
+        $qrCode = QrCode::size(300)->generate($url);
+        return View('steril.edit-data-steril', compact('idSteril','kodeSteril','namaRuang','idRuang', 'tgl_penyerahan_alat','tgl_pengembalian_alat','jam_pengembalian_alat', 'tgl_steril','jam_steril', 'tgl_kadaluarsa','id_p_pencucian', 'p_pencucian','id_p_packing','p_packing','id_p_operator', 'p_operator','id_p_check', 'p_check','id_p_cssd_penerimaan', 'p_cssd_penerimaan' , 'p_unit_penerimaan','id_p_cssd_pengembalian', 'p_cssd_pengembalian', 'p_unit_pengembalian', 'status_pengembalian','keterangan_cssd','keterangan_pengirim','ttd_unit_pengambilan','qrCode'));
+    }
+
+    public function viewLaporanLaundry()
+    {
+        return view('laporan.view-laporan-laundry');
     }
 
 }

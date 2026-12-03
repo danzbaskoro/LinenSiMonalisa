@@ -704,8 +704,8 @@ function UpdateDataAlatSteril() {
         });
 }
 
-function EditDataSteril(kodeSteril,dataSteril) {
-    var url = '/steril/view-edit-data-steril/' + kodeSteril;
+function EditDataLaundry(kodeLinen,dataLinen) {
+    var url = '/laundry/view-edit-data-linen/' + kodeLinen;
     window.open(url, '_blank');
 }
 function EditDataPengambilan(kodeSteril,dataSteril) {

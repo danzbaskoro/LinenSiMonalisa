@@ -197,4 +197,22 @@ class LaundryDb extends Model
         return DB::connection('mysqlserver79')->select($q)[0]->jumlah;
     }
 
+    public function getIdLinen($kodeLinen)
+    {
+        $q = sprintf("SELECT s.id,r.id_ruang,r.nama_ruang, s.tgl_penyerahan_linen,s.tgl_pengembalian_linen, s.keterangan, s.keterangan_user,
+                        s.tgl_laundry,s.jam_pengambilan, s.jam_laundry, s.p_pencucian  AS id_p_pencucian,
+                        s.p_packing AS id_p_packing,
+                        s.p_operator AS id_p_operator, 
+                        s.p_check_akhir AS id_p_check,
+                        s.p_laundry_penerimaan AS id_p_laundry_penerimaan,
+                        s.p_unit_penerimaan,s.p_laundry_pengembalian AS id_p_laundry_pengembalian,
+						s.p_unit_pengembalian, s.status_pengambilan, s.ttd_unit_pengambilan
+                        from transaksi_linen s 
+                        INNER JOIN tb_ruang r ON s.id_ruangan = r.id_ruang
+                        WHERE s.kode_steril  = '%s'
+        GROUP BY s.kode_linen", $kodeLinen);
+        $result = DB::connection('mysqlserver79')->select($q);
+        return $result;
+    }
+
 }
