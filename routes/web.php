@@ -130,4 +130,5 @@ Route::prefix('laundry')->group(function () {
     Route::get('view-laporan', [LaundryController::class, 'viewLaporanLaundry'])->middleware('auth')->name('laporan-laundry');
     Route::get('data-linen', [LaundryController::class, 'getDataLinen'])->middleware('auth');
     Route::get('view-edit-data-linen/{kodeLinen}', [LaundryController::class, 'viewEditDataLinen']);
+    Route::get('view-data-pengambilan-linen/{kodeLinen}', [LaundryController::class, 'viewDataPengambilanLinen']);
 });

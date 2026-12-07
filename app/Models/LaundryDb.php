@@ -197,6 +197,30 @@ class LaundryDb extends Model
         return DB::connection('mysqlserver79')->select($q)[0]->jumlah;
     }
 
+    public function cekKodeLinen($kodeLinen)
+    {
+        $q = sprintf("SELECT s.id AS id_linen,r.id_ruang,r.nama_ruang, s.tgl_penyerahan_linen,s.tgl_pengembalian_linen, s.jam_pengambilan, s.jam_laundry,
+                        s.tgl_laundry, s.keterangan, s.keterangan_user,
+								u.kode_nama AS p_pencucian, u.id AS id_p_pencucian,u.paraf_user AS paraf_p_pencucian,
+                        us.kode_nama AS p_packing, us.id AS id_p_packing,us.paraf_user AS paraf_p_packing,
+                        uo.kode_nama AS p_operator, uo.id AS id_p_operator,uo.paraf_user AS paraf_p_operator,
+                        uc.kode_nama AS p_check,uc.id AS id_p_check,uc.paraf_user AS paraf_p_check,
+                        uct.name AS p_laundry_penerimaan,uct.id AS id_p_laundry_penerimaan, uct.paraf_user AS paraf_p_laundry_penerimaan,
+                        uca.name AS p_laundry_pengembalian,uca.id AS id_p_laundry_pengembalian, uca.paraf_user AS paraf_p_laundry_pengembalian,
+                        s.p_unit_penerimaan, s.p_unit_pengembalian, s.status_pengambilan, s.ttd_unit_pengambilan, s.ttd_unit_pengirim
+                        from transaksi_linen s 
+                        INNER JOIN tb_ruang r ON s.id_ruangan = r.id_ruang
+                        INNER JOIN users u ON s.p_pencucian = u.id
+                        INNER JOIN users us ON s.p_packing = us.id
+                        INNER JOIN users uo ON s.p_operator = uo.id
+                        INNER JOIN users uc ON s.p_check_akhir = uc.id
+                        INNER JOIN users uct ON s.p_laundry_penerimaan = uct.id
+                        INNER JOIN users uca ON s.p_laundry_pengembalian = uca.id WHERE s.kode_linen  = '%s'
+        GROUP BY s.kode_linen", $kodeLinen);
+        $result = DB::connection('mysqlserver79')->select($q);
+        return $result;
+    }
+
     public function getIdLinen($kodeLinen)
     {
         $q = sprintf("SELECT s.id,r.id_ruang,r.nama_ruang, s.tgl_penyerahan_linen,s.tgl_pengembalian_linen, s.keterangan, s.keterangan_user,
