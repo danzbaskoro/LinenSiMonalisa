@@ -244,8 +244,6 @@ function displayDataLaundry() {
 
 }
 
-
-
 function TambahDataSteril() {
     // alert("test");
     $('#idRuang').select2().on('change', function() {
@@ -537,11 +535,11 @@ function DetailDataSteril(kodeSteril, dataSteril) {
     
 }
 
-function displayDataAlatSteril() {
-    var kodesteril = $("#kodeSterilEdit").val();
+function displayDataLinenLaundry() {
+    var kodelinen = $("#kodeLinenEdit").val();
 
     $(document).ready(function () {
-        var datatable = new DataTable('#data_alat_steril', {
+        var datatable = new DataTable('#data_linen_laundry', {
             responsive: true,
             searching: true,
             destroy: true,
@@ -550,7 +548,7 @@ function displayDataAlatSteril() {
             pageLength: 10,
             aaSorting: [],
             columnDefs: [{
-                targets: [0, 2, 3, 4, 5],
+                targets: [0, 2, 3, 4],
                 className: "text-gray-800 fs-6 text-center"
             },{
                 targets: [1],
@@ -559,7 +557,7 @@ function displayDataAlatSteril() {
             ajax: {
                 type: "GET",
                 headers: header,
-                url: "/steril/detail-alat-steril/" + kodesteril,
+                url: "/laundry/detail-linen-laundry/" + kodelinen,
                 error: function () {
                     toastr.error("Data Gagal Dimuat");
                 }

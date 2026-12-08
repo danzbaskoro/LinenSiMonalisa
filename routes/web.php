@@ -131,4 +131,5 @@ Route::prefix('laundry')->group(function () {
     Route::get('data-linen', [LaundryController::class, 'getDataLinen'])->middleware('auth');
     Route::get('view-edit-data-linen/{kodeLinen}', [LaundryController::class, 'viewEditDataLinen']);
     Route::get('view-data-pengambilan-linen/{kodeLinen}', [LaundryController::class, 'viewDataPengambilanLinen']);
+    Route::get('detail-linen-laundry/{kodeLaundry}', [LaundryController::class, 'detailDataLinenLaundry'])->middleware('auth');
 });

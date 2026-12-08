@@ -246,8 +246,52 @@ class LaundryController extends Controller
         $url=config('app.url') . '/laundry/view-data-pengambilan-linen/'.$kodeLinen;
         // $url=route('data-steril');
         // dd($status_pengembalian);
-        $qrCode = QrCode::size(300)->generate($url);
-        return View('steril.edit-data-steril', compact('idSteril','kodeSteril','namaRuang','idRuang', 'tgl_penyerahan_alat','tgl_pengembalian_alat','jam_pengembalian_alat', 'tgl_steril','jam_steril', 'tgl_kadaluarsa','id_p_pencucian', 'p_pencucian','id_p_packing','p_packing','id_p_operator', 'p_operator','id_p_check', 'p_check','id_p_cssd_penerimaan', 'p_cssd_penerimaan' , 'p_unit_penerimaan','id_p_cssd_pengembalian', 'p_cssd_pengembalian', 'p_unit_pengembalian', 'status_pengembalian','keterangan_cssd','keterangan_pengirim','ttd_unit_pengambilan','qrCode'));
+        $qrCodeLaundry = QrCode::size(300)->generate($url);
+        return View('laundry.edit-data-laundry', compact('idLinen','kodeLinen','namaRuang','idRuang', 'tgl_penyerahan_linen','tgl_pengembalian_linen','jam_pengembalian_linen', 'tgl_laundry','jam_laundry', 'id_p_pencucian', 'p_pencucian','id_p_packing','p_packing','id_p_operator', 'p_operator','id_p_check', 'p_check','id_p_laundry_penerimaan', 'p_laundry_penerimaan' , 'p_unit_penerimaan','id_p_laundry_pengembalian', 'p_laundry_pengembalian', 'p_unit_pengembalian', 'status_pengembalian','keterangan_laundry','keterangan_pengirim','ttd_unit_pengambilan','qrCodeLaundry'));
+    }
+
+    public function detailDataLinenLaundry(Request $request)
+    {
+        $result = array();
+        $ls = array();
+        $draw = $request->draw;
+        $filters = $request->search['value'];
+        $start = $request->start ?? 0;
+        $length = $request->length ?? 10;
+        $kodeLinen = $request->kodeLinen;
+        // dd($kodeLinen);
+        $kolom = 'id_linen';
+        $order = 'desc';
+        if ($request->order ?? false) {
+            $kolom = $request->order[0]['column'];
+            $order = $request->order[0]['dir'];
+        }
+
+        $result = $this->laundryDb->getDataLinenLaundry($kodeLinen,$filters, $start, $length, $kolom, $order);
+        $total = $this->laundryDb->getTotalDataLinenLaundry($kodeLinen,$filters);
+
+        if ($total > 0) {
+            $a = array();
+            $i = $request->start + 1;
+            foreach ($result as $item) {
+                $data_name = $item->id . "|" . $item->id_linen_master. "|" . $item->nama_linen . "|" . $item->jumlah_masuk . "|" . $item->berat_kg;
+                $aksi = '<div class="w-100 text-center"><button type="button" class="btn btn-sm btn-flex btn-warning text-center" id="' . $item->id . '" name="' . $data_name . '" onclick=EditDataLinenLaundry(this.id,this.name)><i class="ki-outline ki-notepad-edit fs-3 ms-1"></i></button><button type="button" class="btn btn-sm btn-flex btn-danger ms-3 text-center" id="' . $item->id . '" name="' . $item->id . '" onclick=HapusDataLinenLaundry(this.id)><i class="ki-outline ki-cross-square fs-3 ms-1"></i></button></div>';
+
+                if (!empty($item->created_at)) {
+                    $item->created_at = date('d-m-Y H:i:s', strtotime($item->created_at));
+                }
+
+                if (!empty($item->updated_at)) {
+                    $item->updated_at = date('d-m-Y H:i:s', strtotime($item->updated_at));
+                }
+
+                $a = array($i, $item->nama_linen, $item->jumlah_masuk,$item->berat_kg,  $aksi);
+                array_push($ls, $a);
+                $i++;
+            }
+        }
+        $result = array('draw' => $draw, 'recordsTotal' => $total, 'recordsFiltered' => $total, 'data' => $ls);
+        return response()->json($result);
     }
 
     public function viewLaporanLaundry()

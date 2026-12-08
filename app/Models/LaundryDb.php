@@ -233,9 +233,41 @@ class LaundryDb extends Model
 						s.p_unit_pengembalian, s.status_pengambilan, s.ttd_unit_pengambilan
                         from transaksi_linen s 
                         INNER JOIN tb_ruang r ON s.id_ruangan = r.id_ruang
-                        WHERE s.kode_steril  = '%s'
+                        WHERE s.kode_linen  = '%s'
         GROUP BY s.kode_linen", $kodeLinen);
         $result = DB::connection('mysqlserver79')->select($q);
+        return $result;
+    }
+
+    public function getDataLinenLaundry($kodeLinen,$filters, int $start, int $length, string $sortField, string $sortOrder)
+    {
+        $q = sprintf("SELECT s.id, a.id AS id_linen_master, a.nama_linen, s.jumlah_masuk, s.berat_kg 
+                        FROM transaksi_linen s
+                        INNER JOIN master_linen a ON s.id_linen = a.id
+                        WHERE s.kode_linen = '%s' 
+                       ", $kodeLinen);
+
+        if (!empty($filters)) {
+            $q .= sprintf(" AND (a.nama_linen like '%%%s%%' )",$filters);
+        }
+
+        $q .= sprintf(" group by %s %s limit %s offset %s", $sortField, $sortOrder, $length, $start);
+        $result = DB::connection('mysqlserver79')->select($q);
+        return $result;
+    }
+
+    public function getTotalDataLinenLaundry($kodeLinen,$filters)
+    {
+        $q = sprintf("SELECT COUNT(s.id) AS jumlah
+                        FROM transaksi_linen s
+                        INNER JOIN master_linen a ON s.id_linen = a.id 
+                        where s.kode_linen = '%s' ", $kodeLinen);
+
+        if (!empty($filters)) {
+            $q .= sprintf("AND (a.nama_linen like '%%%s%%' )",$filters);
+        }
+
+        $result = DB::connection('mysqlserver79')->select($q)[0]->jumlah;
         return $result;
     }
 
