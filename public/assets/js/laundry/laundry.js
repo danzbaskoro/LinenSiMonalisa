@@ -7,7 +7,7 @@ KTUtil.onDOMContentLoaded(function() {
     displayDataLinenLaundry();
     listDataLinenLaundry();
     ViewEditDataLaundry();
-    ViewPengambilanDataLaundry();
+    ViewPengambilanDataLinen();
     $('#tanggal_penyerahan').datepicker({
         autoclose: true,
         format: 'yyyy-mm-dd',
@@ -536,7 +536,7 @@ function DetailDataSteril(kodeSteril, dataSteril) {
 }
 
 function displayDataLinenLaundry() {
-    var kodelinen = $("#kodeLinenEdit").val();
+    var kodeLinen = $("#kodeLinenEdit").val();
 
     $(document).ready(function () {
         var datatable = new DataTable('#data_linen_laundry', {
@@ -557,7 +557,7 @@ function displayDataLinenLaundry() {
             ajax: {
                 type: "GET",
                 headers: header,
-                url: "/laundry/detail-linen-laundry/" + kodelinen,
+                url: "/laundry/detail-linen-laundry/" + kodeLinen,
                 error: function () {
                     toastr.error("Data Gagal Dimuat");
                 }
@@ -570,11 +570,11 @@ function displayDataLinenLaundry() {
         });
     });
 }
-function listDataAlatSteril() {
-    var kodeSteril = $("#kodeSteril").val();
+function listDataLinenLaundry() {
+    var kodeLinen = $("#kodeLinen").val();
 
     $(document).ready(function () {
-        var datatable = new DataTable('#list_alat_steril', {
+        var datatable = new DataTable('#list_linen_laundry', {
             responsive: true,
             searching: true,
             destroy: true,
@@ -592,7 +592,7 @@ function listDataAlatSteril() {
             ajax: {
                 type: "GET",
                 headers: header,
-                url: "/steril/list-alat-steril-edit/" + kodeSteril,
+                url: "/laundry/list-linen-laundry-edit/" + kodeLinen,
                 error: function () {
                     toastr.error("Data Gagal Dimuat");
                 }
@@ -678,7 +678,7 @@ function UpdateDataAlatSteril() {
                 if (data.result) {
 
                     toastr.success("Data Steril Berhasil Disimpan");
-                    displayDataAlatSteril();
+                    displayDataLinenLaundry();
                     $('#modal_edit_alat_steril').modal('toggle');
                 } else {
                     toastr.error("Data Steril Gagal Disimpan");
@@ -710,21 +710,21 @@ function EditDataPengambilan(kodeSteril,dataSteril) {
     var url = '/steril/view-data-pengambilan/' + kodeSteril;
     window.open(url, '_blank');
 }
-function ViewEditDataSteril() {
+function ViewEditDataLaundry() {
     
-    var kodeSterilEdit = $('#kodeSterilEdit').val();
-    var idRuangDt = $('#idRuangDt').val();
+    var kodeLinenEdit = $('#kodeLinenEdit').val();
+    var idRuangDtLinen = $('#idRuangDtLinen').val();
     var id_p_pencucian = $('#id_p_pencucian').val();
     var id_p_packing = $('#id_p_packing').val();
     var id_p_operator = $('#id_p_operator').val();
     var id_p_check = $('#id_p_check').val();
-    var id_p_cssd_penerimaan = $('#id_p_cssd_penerimaan').val();
-    var id_p_cssd_pengembalian = $('#id_p_cssd_pengembalian').val();
+    var id_p_laundry_penerimaan = $('#id_p_laundry_penerimaan').val();
+    var id_p_laundry_pengembalian = $('#id_p_laundry_pengembalian').val();
     var petugas_unit_edit = $('#petugas_unit_edit').val();
     var petugas_unit_edit = $('#petugas_unit_edit').val();
 
 
-    $('#idRuangEdit').select2().on('change', function() {
+    $('#idRuangEditLinen').select2().on('change', function() {
         // Revalidate the field when an option is chosen
        
     });
@@ -738,7 +738,7 @@ function ViewEditDataSteril() {
                 // console.log(data.data);
                 var option4 = '<option value="">PILIH UNIT</option>';
                 for (var i = 0; i < data.data.length; i++) {
-                    if (data.data[i].id_ruang == idRuangDt) {
+                    if (data.data[i].id_ruang == idRuangDtLinen) {
                         option4 += '<option value="' + data.data[i].id_ruang + '" selected>' + data.data[i].nama_ruang + '</option>';
                     }
                     else{
@@ -746,7 +746,7 @@ function ViewEditDataSteril() {
                     }
                     
                 }
-                $('#idRuangEdit').html(option4);
+                $('#idRuangEditLinen').html(option4);
             }
         },
         error: function(xhr, status, error) {
@@ -755,7 +755,7 @@ function ViewEditDataSteril() {
         }
     });
 
-    $('#id_p_cssd_penerimaan_select').select2().on('change', function() {
+    $('#id_p_laundry_penerimaan_select').select2().on('change', function() {
         // Revalidate the field when an option is chosen
        
     });
@@ -769,14 +769,14 @@ function ViewEditDataSteril() {
                 // console.log(data.data);
                 var option4 = '<option value="">PILIH USER</option>';
                 for (var i = 0; i < data.data.length; i++) {
-                    if (id_p_cssd_penerimaan == data.data[i].id) {
+                    if (id_p_laundry_penerimaan == data.data[i].id) {
                         option4 += '<option value="' + data.data[i].id + '" selected>' + data.data[i].name + '</option>';
                     }else{
                         option4 += '<option value="' + data.data[i].id + '">' + data.data[i].name + '</option>';
                     }
                     
                 }
-                $('#id_p_cssd_penerimaan_select').html(option4);
+                $('#id_p_laundry_penerimaan_select').html(option4);
             }
         },
         error: function(xhr, status, error) {
@@ -904,7 +904,7 @@ function ViewEditDataSteril() {
         }
     });
 
-    $('#petugas_cssd_pengembalian_edit').select2().on('change', function() {
+    $('#petugas_laundry_pengembalian_edit').select2().on('change', function() {
         // Revalidate the field when an option is chosen
        
     });
@@ -918,14 +918,14 @@ function ViewEditDataSteril() {
                 // console.log(data.data);
                 var option4 = '<option value="">PILIH USER</option>';
                 for (var i = 0; i < data.data.length; i++) {
-                    if (id_p_cssd_pengembalian == data.data[i].id) {
+                    if (id_p_laundry_pengembalian == data.data[i].id) {
                         option4 += '<option value="' + data.data[i].id + '" selected>' + data.data[i].name + '</option>';
                     }else{
                         option4 += '<option value="' + data.data[i].id + '">' + data.data[i].name + '</option>';
                     }
                     
                 }
-                $('#petugas_cssd_pengembalian_edit').html(option4);
+                $('#petugas_laundry_pengembalian_edit').html(option4);
             }
         },
         error: function(xhr, status, error) {
@@ -935,15 +935,15 @@ function ViewEditDataSteril() {
     });
 }
 
-function ViewPengambilanDataSteril() {
+function ViewPengambilanDataLinen() {
     
-    var kodeSterilEdit = $('#kodeSterilEdit').val();
-    var idRuangDt = $('#idRuangDt').val();
+    var kodeLinenEdit = $('#kodeLinenEdit').val();
+    var idRuangDt = $('#idRuangDtLinen').val();
     var id_p_pencucian = $('#id_p_pencucianPengambilan').val();
     var id_p_packing = $('#id_p_packingPengambilan').val();
     var id_p_operator = $('#id_p_operatorPengambilan').val();
     var id_p_check = $('#id_p_checkPengambilan').val();
-    var id_p_cssd_penerimaan = $('#id_p_cssd_penerimaan_alat').val();
+    var id_p_laundry_penerimaan = $('#id_p_laundry_penerimaan_alat').val();
    
     
 
@@ -978,7 +978,7 @@ function ViewPengambilanDataSteril() {
         }
     });
 
-    $('#id_p_cssd_terima_pengambilan').select2().on('change', function() {
+    $('#id_p_laundry_terima_pengambilan').select2().on('change', function() {
         // Revalidate the field when an option is chosen
        
     });
@@ -992,14 +992,14 @@ function ViewPengambilanDataSteril() {
                 // console.log(data.data);
                 var option4 = '<option value="">PILIH USER</option>';
                 for (var i = 0; i < data.data.length; i++) {
-                    if (id_p_cssd_penerimaan == data.data[i].id) {
+                    if (id_p_laundry_penerimaan == data.data[i].id) {
                         option4 += '<option value="' + data.data[i].id + '" selected>' + data.data[i].name + '</option>';
                     }else{
                         option4 += '<option value="' + data.data[i].id + '">' + data.data[i].name + '</option>';
                     }
                     
                 }
-                $('#id_p_cssd_terima_pengambilan').html(option4);
+                $('#id_p_laundry_terima_pengambilan').html(option4);
             }
         },
         error: function(xhr, status, error) {
@@ -1127,7 +1127,7 @@ function ViewPengambilanDataSteril() {
         }
     });
     
-    $('#petugas_cssd_pengembalian').select2().on('change', function() {
+    $('#petugas_laundry_pengembalian').select2().on('change', function() {
         // Revalidate the field when an option is chosen
        
     });
@@ -1146,7 +1146,7 @@ function ViewPengambilanDataSteril() {
                     
                     
                 }
-                $('#petugas_cssd_pengembalian').html(option4);
+                $('#petugas_laundry_pengembalian').html(option4);
             }
         },
         error: function(xhr, status, error) {
@@ -1154,7 +1154,6 @@ function ViewPengambilanDataSteril() {
             alert('Gagal memuat data ruangan.');
         }
     });
-
 
 }
 
@@ -1361,7 +1360,7 @@ function HapusDataAlatSteril(idSteril) {
                     },
                     buttonsStyling: false
                 })
-                displayDataAlatSteril();
+                displayDataLinenLaundry();
                 swalWithBootstrapButtons.fire(
                     'Dihapus!',
                     'Data telah dihpaus.',

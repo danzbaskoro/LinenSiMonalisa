@@ -241,8 +241,6 @@ class LaundryController extends Controller
             $ttd_unit_pengambilan = "data:image/png;base64, " . $this->laundryDb->cekKodeLinen($kodeLinen)[0]->ttd_unit_pengambilan;
         }
         
-        
-        
         $url=config('app.url') . '/laundry/view-data-pengambilan-linen/'.$kodeLinen;
         // $url=route('data-steril');
         // dd($status_pengembalian);
@@ -290,6 +288,49 @@ class LaundryController extends Controller
                 $i++;
             }
         }
+        $result = array('draw' => $draw, 'recordsTotal' => $total, 'recordsFiltered' => $total, 'data' => $ls);
+        return response()->json($result);
+    }
+
+    public function detailDataLinenLaundryEdit(Request $request)
+    {
+        $result = array();
+        $ls = array();
+        $draw = $request->draw;
+        $filters = $request->search['value'];
+        $start = $request->start ?? 0;
+        $length = $request->length ?? 10;
+        $kodeLinen = $request->kodeLinen;
+        // dd($kodeLinen);
+        $kolom = 'id';
+        $order = 'desc';
+        if ($request->order ?? false) {
+            $kolom = $request->order[0]['column'];
+            $order = $request->order[0]['dir'];
+        }
+
+        $result = $this->laundryDb->getDataAlatSteril($kodeLinen,$filters, $start, $length, $kolom, $order);
+        $total = $this->laundryDb->getTotalDataAlatSteril($kodeLinen,$filters);
+
+        if ($total > 0) {
+            $a = array();
+            $i = $request->start + 1;
+            foreach ($result as $item) {
+                
+                if (!empty($item->created_at)) {
+                    $item->created_at = date('d-m-Y H:i:s', strtotime($item->created_at));
+                }
+
+                if (!empty($item->updated_at)) {
+                    $item->updated_at = date('d-m-Y H:i:s', strtotime($item->updated_at));
+                }
+
+                $a = array($i, $item->nama_linen, $item->jumlah_masuk,$item->berat_kg);
+                array_push($ls, $a);
+                $i++;
+            }
+        }
+
         $result = array('draw' => $draw, 'recordsTotal' => $total, 'recordsFiltered' => $total, 'data' => $ls);
         return response()->json($result);
     }
