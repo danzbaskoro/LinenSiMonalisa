@@ -30,7 +30,7 @@
     <!--begin::Col-->
     <div class="col-md-6 col-xl-4">
         <!--begin::Card-->
-        <a href="{{ route('laporan-bulan') }}" class="card border-hover-primary">
+        <a href="{{ route('laporan-bulan-laundry') }}" class="card border-hover-primary">
             <!--begin::Card header-->
             <div class="card-header border-0 pt-9">
                 <!--begin::Card Title-->
@@ -55,7 +55,7 @@
                 <div class="fs-3 fw-bold text-gray-900">Laporan Bulanan</div>
                 <!--end::Name-->
                 <!--begin::Description-->
-                <p class="text-gray-500 fw-semibold fs-5 mt-1 mb-7">Laporan Steril Bulanan</p>
+                <p class="text-gray-500 fw-semibold fs-5 mt-1 mb-7">Laporan Linen Bulanan</p>
                 <!--end::Description-->
                 <!--begin::Info-->
                 <div class="d-flex flex-wrap mb-5">
@@ -106,7 +106,7 @@
     <!--begin::Col-->
     <div class="col-md-6 col-xl-4">
         <!--begin::Card-->
-        <a href="{{ route('laporan-tahun') }}" class="card border-hover-primary">
+        <a href="{{ route('laporan-tahun-laundry') }}" class="card border-hover-primary">
             <!--begin::Card header-->
             <div class="card-header border-0 pt-9">
                 <!--begin::Card Title-->

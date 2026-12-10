@@ -117,6 +117,9 @@ Route::prefix('laporan')->group(function () {
     Route::get('/export-sterilisasi-bulan', [LaporanController::class, 'export'])->middleware('auth')->name('export-excel');
     Route::get('/export-sterilisasi-tahun', [LaporanController::class, 'exportTahun'])->middleware('auth')->name('export-excel-tahun');
     Route::get('view-laporan-tahun', [LaporanController::class, 'viewLaporanTahun'])->middleware('auth')->name('laporan-tahun');
+
+    Route::get('view-laporan-bulan-laundry', [LaporanController::class, 'viewLaporanBulanLaundry'])->middleware('auth')->name('laporan-bulan-laundry');
+    Route::get('view-laporan-tahun-laundry', [LaporanController::class, 'viewLaporanTahunLaundry'])->middleware('auth')->name('laporan-tahun-laundry');
 });
 
 Route::prefix('grafik')->group(function () {
@@ -127,10 +130,13 @@ Route::prefix('laundry')->group(function () {
     Route::post('list-linen', [LaundryController::class, 'getListLinen']);
     Route::post('tambah-ajuan-laundry', [LaundryController::class, 'simpanAjuanLaundry']);
     Route::get('view-laundry', [LaundryController::class, 'viewLaundry'])->middleware('auth')->name('data-laundry');
-    Route::get('view-laporan', [LaundryController::class, 'viewLaporanLaundry'])->middleware('auth')->name('laporan-laundry');
     Route::get('data-linen', [LaundryController::class, 'getDataLinen'])->middleware('auth');
     Route::get('view-edit-data-linen/{kodeLinen}', [LaundryController::class, 'viewEditDataLinen']);
     Route::get('view-data-pengambilan-linen/{kodeLinen}', [LaundryController::class, 'viewDataPengambilanLinen']);
     Route::get('detail-linen-laundry/{kodeLinen}', [LaundryController::class, 'detailDataLinenLaundry'])->middleware('auth');
     Route::get('list-linen-laundry-edit/{kodeLinen}', [LaundryController::class, 'detailDataLinenLaundryEdit'])->middleware('auth');
+
+    Route::get('view-laporan', [LaundryController::class, 'viewLaporanLaundry'])->middleware('auth')->name('laporan-laundry');
+    Route::get('view-laporan-bulan-laundry', [LaundryController::class, 'viewLaporanBulanLaundry'])->middleware('auth')->name('laporan-bulan-laundry');
+    Route::get('view-laporan-tahun-laundry', [LaundryController::class, 'viewLaporanTahunLaundry'])->middleware('auth')->name('laporan-tahun-laundry');
 });
