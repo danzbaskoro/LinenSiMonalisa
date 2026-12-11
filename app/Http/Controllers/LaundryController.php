@@ -340,4 +340,9 @@ class LaundryController extends Controller
         return view('laporan.view-laporan-laundry');
     }
 
+    public function viewLaporanBulanLaundry()
+    {
+        return view('laporan.view-laporan-bulan-laundry');
+    }
+
 }

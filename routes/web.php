@@ -118,8 +118,6 @@ Route::prefix('laporan')->group(function () {
     Route::get('/export-sterilisasi-tahun', [LaporanController::class, 'exportTahun'])->middleware('auth')->name('export-excel-tahun');
     Route::get('view-laporan-tahun', [LaporanController::class, 'viewLaporanTahun'])->middleware('auth')->name('laporan-tahun');
 
-    Route::get('view-laporan-bulan-laundry', [LaporanController::class, 'viewLaporanBulanLaundry'])->middleware('auth')->name('laporan-bulan-laundry');
-    Route::get('view-laporan-tahun-laundry', [LaporanController::class, 'viewLaporanTahunLaundry'])->middleware('auth')->name('laporan-tahun-laundry');
 });
 
 Route::prefix('grafik')->group(function () {
@@ -139,4 +137,5 @@ Route::prefix('laundry')->group(function () {
     Route::get('view-laporan', [LaundryController::class, 'viewLaporanLaundry'])->middleware('auth')->name('laporan-laundry');
     Route::get('view-laporan-bulan-laundry', [LaundryController::class, 'viewLaporanBulanLaundry'])->middleware('auth')->name('laporan-bulan-laundry');
     Route::get('view-laporan-tahun-laundry', [LaundryController::class, 'viewLaporanTahunLaundry'])->middleware('auth')->name('laporan-tahun-laundry');
+    Route::get('/cetak-laporan-bulan-laundry', [LaundryController::class, 'cetakLaporanBulanLaundry'])->middleware('auth');
 });
