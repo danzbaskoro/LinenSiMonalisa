@@ -1,12 +1,12 @@
 KTUtil.onDOMContentLoaded(function () {
-    
     $("#bulan_laporan_laundry").datepicker({
         format: "mm-yyyy",
-        startView: "months", 
-        minViewMode: "months"
-
+        startView: "months",
+        minViewMode: "months",
+        autoclose: true
     });
 });
+
 const base64ToArrayBuffer = (data) => {
     const bString = window.atob(data);
     const bLength = bString.length;
@@ -16,46 +16,52 @@ const base64ToArrayBuffer = (data) => {
         bytes[i] = ascii;
     }
     return bytes;
-}
+};
+
 function isMobileDevice() {
-    return /android|iphone|ipad|iPod|opera mini|iemobile|mobile/i.test(navigator.userAgent.toLowerCase());
+    return /android|iphone|ipad|ipod|opera mini|iemobile|mobile/i.test(navigator.userAgent.toLowerCase());
 }
+
 function CetakLaporanBulanLaundry() {
     var bulanTahun = $('#bulan_laporan_laundry').val();
-    var dataBulanTahun = bulanTahun.split("-");
-    
-    var bulan=dataBulanTahun[0];
-    var tahun=dataBulanTahun[1];
-    var dataBulan = {
-        "bulan": bulan,
-        "tahun": tahun
-        
+    if (!bulanTahun) {
+        toastr.warning("Silakan pilih bulan dan tahun terlebih dahulu");
+        return false;
     }
+
+    var dataBulanTahun = bulanTahun.split("-");
+    var bulan = dataBulanTahun[0];
+    var tahun = dataBulanTahun[1];
+
     var model = {
-        dataBulan: dataBulan
+        dataBulan: {
+            "bulan": bulan,
+            "tahun": tahun
+        }
     };
+
     $.ajax({
         type: "GET",
         url: '/laundry/cetak-laporan-bulan-laundry/',
         data: model,
-        success: function(msg) {
+        success: function (msg) {
             if (msg.result === true) {
                 Swal.fire({
                     title: "Mohon Tunggu Sebentar",
                     text: "Halaman cetak Form Laundry akan muncul beberapa saat ...",
                     icon: 'info',
                     didOpen: () => {
-                        Swal.showLoading()
+                        Swal.showLoading();
                     }
                 });
+
                 setTimeout(() => {
                     Swal.close();
                     const content = base64ToArrayBuffer(msg.data);
                     const blob = new Blob([content], { type: "application/pdf" });
                     const url = window.URL.createObjectURL(blob);
-        
+
                     if (isMobileDevice()) {
-                        // Mobile → langsung download
                         const link = document.createElement('a');
                         link.href = url;
                         link.download = "laporan-laundry-bulanan.pdf";
@@ -63,12 +69,11 @@ function CetakLaporanBulanLaundry() {
                         link.click();
                         document.body.removeChild(link);
                     } else {
-                        // Desktop → tampilkan iframe & cetak
                         const iframe = document.createElement('iframe');
                         iframe.style.display = 'none';
                         iframe.src = url;
                         document.body.appendChild(iframe);
-        
+
                         iframe.onload = () => {
                             setTimeout(() => {
                                 iframe.focus();
@@ -77,15 +82,14 @@ function CetakLaporanBulanLaundry() {
                         };
                     }
                 }, 500);
-                
             } else {
                 Swal.fire({
                     title: msg.data,
-                    icon: error
+                    icon: 'error'
                 });
             }
         },
-        error: function(jqXHR, exception) {
+        error: function (jqXHR, exception) {
             if (exception === 'parsererror') {
                 toastr.error("Tidak bisa dimuat");
                 return false;
@@ -103,57 +107,55 @@ function CetakLaporanBulanLaundry() {
     });
 }
 
-
-
 function ExcelLaporanBulanLaundry() {
     var bulanTahun = $('#bulan_laporan_laundry').val();
+    if (!bulanTahun) {
+        toastr.warning("Silakan pilih bulan dan tahun terlebih dahulu");
+        return false;
+    }
+
     var dataBulanTahun = bulanTahun.split("-");
-    
-    var bulan=dataBulanTahun[0];
-    var tahun=dataBulanTahun[1];
-     
+    var bulan = dataBulanTahun[0];
+    var tahun = dataBulanTahun[1];
+
     window.location.href = '/laundry/export-linenlaundry-bulan/?bulan=' + bulan + '&tahun=' + tahun;
 }
+
 function ExcelLaporanTahunLaundry() {
     var tahunLaporan = $('#tahun_laporan_laundry').val();
-   
-     
     window.location.href = '/laporan/export-linenlaundry-tahun/?tahun=' + tahunLaporan;
 }
 
 function CetakLaporanTahunLaundry() {
     var tahunLaporan = $('#tahun_laporan_laundry').val();
-    // alert(tahunLaporan);
-    var dataTahun = {
-       
-        "tahun": tahunLaporan
-        
-    }
     var model = {
-        dataTahun: dataTahun
+        dataTahun: {
+            "tahun": tahunLaporan
+        }
     };
+
     $.ajax({
         type: "GET",
         url: '/laundry/cetak-laporan-tahun-laundry/',
         data: model,
-        success: function(msg) {
+        success: function (msg) {
             if (msg.result === true) {
                 Swal.fire({
                     title: "Mohon Tunggu Sebentar",
                     text: "Halaman cetak Form Laundry akan muncul beberapa saat ...",
                     icon: 'info',
                     didOpen: () => {
-                        Swal.showLoading()
+                        Swal.showLoading();
                     }
                 });
+
                 setTimeout(() => {
                     Swal.close();
                     const content = base64ToArrayBuffer(msg.data);
                     const blob = new Blob([content], { type: "application/pdf" });
                     const url = window.URL.createObjectURL(blob);
-        
+
                     if (isMobileDevice()) {
-                        // Mobile → langsung download
                         const link = document.createElement('a');
                         link.href = url;
                         link.download = "Laporan-laundry-tahunan.pdf";
@@ -161,12 +163,11 @@ function CetakLaporanTahunLaundry() {
                         link.click();
                         document.body.removeChild(link);
                     } else {
-                        // Desktop → tampilkan iframe & cetak
                         const iframe = document.createElement('iframe');
                         iframe.style.display = 'none';
                         iframe.src = url;
                         document.body.appendChild(iframe);
-        
+
                         iframe.onload = () => {
                             setTimeout(() => {
                                 iframe.focus();
@@ -175,15 +176,14 @@ function CetakLaporanTahunLaundry() {
                         };
                     }
                 }, 500);
-                
             } else {
                 Swal.fire({
                     title: msg.data,
-                    icon: error
+                    icon: 'error'
                 });
             }
         },
-        error: function(jqXHR, exception) {
+        error: function (jqXHR, exception) {
             if (exception === 'parsererror') {
                 toastr.error("Tidak bisa dimuat");
                 return false;

@@ -138,4 +138,6 @@ Route::prefix('laundry')->group(function () {
     Route::get('view-laporan-bulan-laundry', [LaundryController::class, 'viewLaporanBulanLaundry'])->middleware('auth')->name('laporan-bulan-laundry');
     Route::get('view-laporan-tahun-laundry', [LaundryController::class, 'viewLaporanTahunLaundry'])->middleware('auth')->name('laporan-tahun-laundry');
     Route::get('/cetak-laporan-bulan-laundry', [LaundryController::class, 'cetakLaporanBulanLaundry'])->middleware('auth');
+    // Endpoint download Excel (.xlsx / .csv)
+    Route::get('/export-linenlaundry-bulan', [LaundryController::class, 'exportExcel'])->middleware('auth')->name('laundry.export-laporan-bulan');
 });

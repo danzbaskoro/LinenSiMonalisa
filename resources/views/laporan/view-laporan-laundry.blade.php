@@ -25,7 +25,7 @@
 </div>
 <div id="kt_app_content_container" class="app-container container-fluid">
 
-<!--begin::Row-->
+<!--begin::Row Old-->
 <div class="row g-6 g-xl-9">
     <!--begin::Col-->
     <div class="col-md-6 col-xl-4">
@@ -131,7 +131,7 @@
                 <div class="fs-3 fw-bold text-gray-900">Laporan Tahunan</div>
                 <!--end::Name-->
                 <!--begin::Description-->
-                <p class="text-gray-500 fw-semibold fs-5 mt-1 mb-7">Laporan Steril Tahunan</p>
+                <p class="text-gray-500 fw-semibold fs-5 mt-1 mb-7">Laporan Laundry Tahunan</p>
                 <!--end::Description-->
                 <!--begin::Info-->
                 <div class="d-flex flex-wrap mb-5">
@@ -174,9 +174,8 @@
         <!--end::Card-->
     </div>
     <!--end::Col-->
-
 </div>
-<!--end::Row-->
+<!--end::Row Old-->
 </div>
 
 @endsection

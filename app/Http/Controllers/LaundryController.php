@@ -15,6 +15,7 @@ use App\Enums\ConstActivityStatus;
 use Illuminate\Support\Facades\Hash;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
 use Barryvdh\DomPDF\Facade\Pdf as DomPDF;
+use Illuminate\Support\Str;
 
 class LaundryController extends Controller
 {
@@ -340,9 +341,229 @@ class LaundryController extends Controller
         return view('laporan.view-laporan-laundry');
     }
 
-    public function viewLaporanBulanLaundry()
+    public function viewLaporanBulanLaundry(Request $request)
     {
-        return view('laporan.view-laporan-bulan-laundry');
+        /**
+     * Halaman Tampilan Laporan Bulanan
+     */
+        [$bulan, $tahun] = $this->parseBulanTahun($request->input('bulan_laporan_laundry'));
+        $bulanTahunStr = sprintf('%02d-%04d', $bulan, $tahun);
+
+        $data = $this->buildLaporanData($bulan, $tahun);
+
+        return view('laporan.view-laporan-bulan-laundry', [
+            'bulanTahunStr'   => $bulanTahunStr,
+            'bulan'           => $bulan,
+            'tahun'           => $tahun,
+            'ruanganMap'      => $data['ruanganMap'],
+            'laporanPerBulan' => $data['laporanPerBulan'],
+        ]);
+    
+        // return view('laporan.view-laporan-bulan-laundry');
+    }
+
+    private function parseBulanTahun(?string $bulanTahun): array
+    {
+        if (!empty($bulanTahun) && str_contains($bulanTahun, '-')) {
+            [$b, $t] = explode('-', $bulanTahun);
+            return [(int) $b, (int) $t];
+        }
+
+        return [(int) date('m'), (int) date('Y')];
+    }
+
+    private function buildLaporanData(int $bulan, int $tahun): array
+    {
+        // $model = new LaporanBulananLinenModel();
+        $rawRows = $this->laundryDb->getLaporanBulan($bulan, $tahun);
+
+        $ruangans = $this->laundryDb->getMasterRuangan();
+        $urutanLinen = $this->laundryDb->getMasterJenisLinen();
+
+        $ruanganMap = [];
+        foreach ($ruangans as $ruang) {
+            $ruanganMap[$ruang] = Str::slug($ruang, '_');
+        }
+
+        $indexed = [];
+        foreach ($rawRows as $row) {
+            if ((int) $row->bulan === $bulan && (int) $row->tahun === $tahun) {
+                $indexed[$row->jenis_linen] = $row;
+            }
+        }
+
+        $allJenis = array_values(array_unique(array_merge($urutanLinen, array_keys($indexed))));
+
+        $rowsBulan = [];
+        $subJumlah = array_fill_keys(array_values($ruanganMap), 0);
+        $subJumlah['jml_masuk'] = 0;
+        $subJumlah['jml_kirim'] = 0;
+        $subJumlah['selisih'] = 0;
+
+        foreach ($allJenis as $jenis) {
+            $src = $indexed[$jenis] ?? null;
+
+            $item = [
+                'jenis_linen' => $jenis,
+            ];
+
+            foreach ($ruanganMap as $keyRuang) {
+                $val = (int) ($src->{$keyRuang} ?? 0);
+                $item[$keyRuang] = $val;
+                $subJumlah[$keyRuang] += $val;
+            }
+
+            $item['jml_masuk'] = (int) ($src->jml_masuk ?? 0);
+            $item['jml_kirim'] = (int) ($src->jml_kirim ?? 0);
+            $item['selisih']   = (int) ($src->selisih ?? 0);
+
+            $subJumlah['jml_masuk'] += $item['jml_masuk'];
+            $subJumlah['jml_kirim'] += $item['jml_kirim'];
+            $subJumlah['selisih']   += $item['selisih'];
+
+            $rowsBulan[] = $item;
+        }
+
+        return [
+            'ruanganMap'      => $ruanganMap,
+            'laporanPerBulan' => [[
+                'bulan'      => $bulan,
+                'tahun'      => $tahun,
+                'nama_bulan' => strtoupper($this->namaBulanIndonesia($bulan)),
+                'rows'       => $rowsBulan,
+                'sub_jumlah' => $subJumlah,
+            ]],
+        ];
+    }
+
+    private function namaBulanIndonesia(int $bulan): string
+    {
+        $map = [
+            1  => 'Januari',  2  => 'Februari', 3  => 'Maret',
+            4  => 'April',    5  => 'Mei',      6  => 'Juni',
+            7  => 'Juli',     8  => 'Agustus',  9  => 'September',
+            10 => 'Oktober',  11 => 'November', 12 => 'Desember',
+        ];
+
+        return $map[$bulan] ?? (string) $bulan;
+    }
+
+    /**
+     * Endpoint Download Excel untuk ExcelLaporanBulanLaundry() pada laporan-bulan-laundry.js
+     */
+    public function exportExcel(Request $request)
+    {
+        $bulan = (int) ($request->query('bulan') ?? date('m'));
+        $tahun = (int) ($request->query('tahun') ?? date('Y'));
+
+        $data = $this->buildLaporanData($bulan, $tahun);
+        $ruanganMap = $data['ruanganMap'];
+        $blok = $data['laporanPerBulan'][0];
+
+        $filename = sprintf('Laporan-Linen-Bulan-%02d-%04d.xls', $bulan, $tahun);
+
+        $html = view('laporan.bulanan-linen-excel', [
+            'ruanganMap' => $ruanganMap,
+            'blok'       => $blok,
+        ])->render();
+
+        return response($html, 200, [
+            'Content-Type'        => 'application/vnd.ms-excel; charset=UTF-8',
+            'Content-Disposition' => "attachment; filename=\"{$filename}\"",
+        ]);
+    }
+
+    public function cetakLaporanBulanLaundry(Request $request)
+    {
+        $dataBulan = $request->dataBulan;
+        $bulan = $request->dataBulan['bulan'];
+        $tahun = $request->dataBulan['tahun'];
+        $jumlahHari = cal_days_in_month(CAL_GREGORIAN, $bulan, $tahun);
+        $logo = $this->base64LogoJateng();
+        $htmllaporan='';
+
+       
+        $tabelLaporan = '<br><table style=\"border-collapse: collapse;width:100%\" border="1" cellspacing="0">';
+            $htmllaporan .= $tabelLaporan;
+            $tdTanggalLaporan = '<th rowspan="2">Tanggal</th>';
+            $tdRuangLaporan = '<th rowspan="2">Nama Ruang</th>';
+            $tdLinenLaporan = '<th colspan="39" ">Nama Linen</th>';
+            $tdTglLaundryLaporan = '<th rowspan="2">Tanggal Laundry</th>';
+            $tdKeteranganLaporan = '<th rowspan="2">Keterangan</th>';
+            $barisHeader = "<tr>" . $tdTanggalLaporan . $tdRuangLaporan . $tdLinenLaporan .$tdTglLaundryLaporan. $tdKeteranganLaporan ."</tr>";
+            $htmllaporan .= $barisHeader;
+            $headerRuang = '<tr><td>Jenis Linen</td><td>Jumlah Linen</td><td>Berat Linen</td><td>Bougenvil</td><td>Dewandaru</td><td>Flamboyan</td><td>Edelweis</td><td>Geranium</td><td>Helikonia</td><td>Ivy</td><td>Jasmin</td><td>Kana</td><td>Poli Gigi</td><td>EEG</td><td>Poli Bedah</td><td>HD</td><td>OK</td><td>Seroja</td></tr>';
+            $trLinen = "<tr>";
+            $htmllaporan .= $trLinen;
+            $linen = $this->laundryDb->getLinen();
+            foreach ($linen as $valueLinen) {
+                $namaLinen = "<td>".$valueLinen->nama_linen."</td>";
+                $htmllaporan .= $namaLinen;
+            }
+            $barisNamaLinen = "</tr>";
+            $htmllaporan .= $barisNamaLinen;
+            $getLinen = $this->laundryDb->getLaporanBulanLinen($bulan, $tahun,$bulan, $tahun,$bulan, $tahun);
+            
+            foreach ($getLinen as $valueIsiLinen) {
+                $tanggal = "<td>".$valueIsiLinen->tgl_penyerahan."</td>";
+                $namaRuang = "<td>".$valueIsiLinen->nama_ruang."</td>";
+                $medikasi_set = "<td>".$valueIsiLinen->medikasi_set."</td>";
+                $bak_instrumen_besar = "<td>".$valueIsiLinen->bak_instrumen_besar."</td>";
+                $bak_instrumen_kecil = "<td>".$valueIsiLinen->bak_instrumen_kecil."</td>";
+                $bengkok = "<td>".$valueIsiLinen->bengkok."</td>";
+                $kom = "<td>".$valueIsiLinen->kom."</td>";
+                $gunting = "<td>".$valueIsiLinen->gunting."</td>";
+                $vooder = "<td>".$valueIsiLinen->vooder."</td>";
+                $klem = "<td>".$valueIsiLinen->klem."</td>";
+                $pinset_anatomis = "<td>".$valueIsiLinen->pinset_anatomis."</td>";
+                $pinset_cirugis = "<td>".$valueIsiLinen->pinset_cirugis."</td>";
+                $pinset_tht = "<td>".$valueIsiLinen->pinset_tht."</td>";
+                $tounge_spatel = "<td>".$valueIsiLinen->tounge_spatel."</td>";
+                $kassa = "<td>".$valueIsiLinen->kassa."</td>";
+                $spekullum_recta = "<td>".$valueIsiLinen->spekullum_recta."</td>";
+                $diagnostik_set = "<td>".$valueIsiLinen->diagnostik_set."</td>";
+                $obgyn_set = "<td>".$valueIsiLinen->obgyn_set."</td>";
+                $basic_set_ok_hernia = "<td>".$valueIsiLinen->basic_set_ok_hernia."</td>";
+                $basic_set_ok_sc = "<td>".$valueIsiLinen->basic_set_ok_sc."</td>";
+                $laparatomy_set = "<td>".$valueIsiLinen->laparatomy_set."</td>";
+                $tang_cabut_gigi = "<td>".$valueIsiLinen->tang_cabut_gigi."</td>";
+                $blade_laringoskop = "<td>".$valueIsiLinen->blade_laringoskop."</td>";
+                $ambubag = "<td>".$valueIsiLinen->ambubag."</td>";
+                $masker_sipack = "<td>".$valueIsiLinen->masker_sipack."</td>";
+                $selang_ambubag = "<td>".$valueIsiLinen->selang_ambubag."</td>";
+                $selang_suction = "<td>".$valueIsiLinen->selang_suction."</td>";
+                $set_brathing_sirkuit = "<td>".$valueIsiLinen->set_brathing_sirkuit."</td>";
+                $set_ventilator = "<td>".$valueIsiLinen->set_ventilator."</td>";
+                $duk_lubang = "<td>".$valueIsiLinen->duk_lubang."</td>";
+                $root_elevator = "<td>".$valueIsiLinen->root_elevator."</td>";
+                $scapel_handle = "<td>".$valueIsiLinen->scapel_handle."</td>";
+                $kassa_darm_doek = "<td>".$valueIsiLinen->kassa_darm_doek."</td>";
+                $curatage_set = "<td>".$valueIsiLinen->curatage_set."</td>";
+                $breathing_set = "<td>".$valueIsiLinen->breathing_set."</td>";
+                $mandrin = "<td>".$valueIsiLinen->mandrin."</td>";
+                $medikasi_set_ok_besar = "<td>".$valueIsiLinen->medikasi_set_ok_besar."</td>";
+                $medikasi_set_ok_kecil = "<td>".$valueIsiLinen->medikasi_set_ok_kecil."</td>";
+                $heating_set = "<td>".$valueIsiLinen->heating_set."</td>";
+                $cocor_bebek = "<td>".$valueIsiLinen->cocor_bebek."</td>";
+                $gunting_tht = "<td>".$valueIsiLinen->gunting_tht."</td>";
+                $tgl_steril = "<td>".$valueIsiLinen->tgl_steril."</td>";
+                $total = "<td>".$valueIsiLinen->TOTAL."</td>";
+                $barisIsiLinen = "<tr>" . $tanggal . $namaRuang . $medikasi_set . $bak_instrumen_besar . $bak_instrumen_kecil . $bengkok . $kom . $gunting . $vooder . $klem .$pinset_anatomis . $pinset_cirugis . $pinset_tht . $tounge_spatel . $kassa . $spekullum_recta . $diagnostik_set . $obgyn_set . $basic_set_ok_hernia . $basic_set_ok_sc . $laparatomy_set . $tang_cabut_gigi . $blade_laringoskop . $ambubag . $masker_sipack . $selang_ambubag . $selang_suction . $set_brathing_sirkuit . $set_ventilator . $duk_lubang . $root_elevator . $scapel_handle . $kassa_darm_doek . $curatage_set . $breathing_set . $mandrin . $medikasi_set_ok_besar . $medikasi_set_ok_kecil . $heating_set . $cocor_bebek . $gunting_tht . $tgl_steril . $total ."</tr>";
+                $htmllaporan .= $barisIsiLinen;
+            }
+        $arrayData = array(
+            "logo" => $logo,
+            "tabelLaporan" => $htmllaporan
+        );
+        // print_r($arrayData);
+        // die;
+        $pdf = DomPDF::loadView('laporan.cetak-laporan-bulan', $arrayData);
+        $pdf->setPaper('A2', 'landscape');
+        $content = $pdf->download()->getOriginalContent();
+
+        $base64 = base64_encode($content);
+        return $this->resultWithData($base64, true, 200);
+        // dd($jumlahHari);
     }
 
 }
