@@ -336,6 +336,11 @@ class LaundryController extends Controller
         return response()->json($result);
     }
 
+    public function viewTambahLaundry()
+    {
+        return view('laundry.tambah-data-laundry');
+    }
+
     public function viewLaporanLaundry()
     {
         return view('laporan.view-laporan-laundry');
